@@ -1,0 +1,19 @@
+{
+  "name": "motor-estudio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor Remotion do Est\u00c3\u00badio de V\u00c3\u00addeos Explicativos",
+  "dependencies": {
+    "@remotion/cli": "4.0.529",
+    "@remotion/google-fonts": "4.0.529",
+    "@remotion/install-whisper-cpp": "4.0.529",
+    "@remotion/renderer": "4.0.529",
+    "@remotion/bundler": "4.0.529",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.529"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true
+  }
+}

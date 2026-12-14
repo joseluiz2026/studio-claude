@@ -1,0 +1,12 @@
+node_modules/
+studio/app/pexels.txt
+studio/app/pixabay.txt
+studio/app/gemini.txt
+studio/app/python.txt
+studio/app/medicoes.json
+studio/producao/
+__pycache__/
+*.pyc
+*.bak
+studio/BANCO/
+studio/motor/whisper-modelos/

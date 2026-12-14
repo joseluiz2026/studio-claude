@@ -1,0 +1,18 @@
+[
+  {"id": "luz", "cat": "transicao", "nome": "Luz de cinema", "desc": "Um clarão quente de lente passa e revela a próxima foto.", "intensidade": "médio", "batida": false},
+  {"id": "chicote", "cat": "transicao", "nome": "Chicote de câmera", "desc": "A câmera gira rápido para o lado, com borrão de movimento.", "intensidade": "forte", "batida": true},
+  {"id": "zoom", "cat": "transicao", "nome": "Mergulho (zoom-through)", "desc": "A próxima foto vem de dentro da tela, como se a câmera atravessasse.", "intensidade": "forte", "batida": true},
+  {"id": "cortina", "cat": "transicao", "nome": "Cortina diagonal", "desc": "A próxima foto entra cortando a tela na diagonal.", "intensidade": "médio", "batida": true},
+  {"id": "flash", "cat": "transicao", "nome": "Flash branco", "desc": "Piscada branca com pancada de zoom na troca.", "intensidade": "forte", "batida": true},
+  {"id": "suave", "cat": "transicao", "nome": "Dissolver suave", "desc": "Uma foto se desfaz lentamente na outra.", "intensidade": "sutil", "batida": false},
+  {"id": "kenburns", "cat": "camera", "nome": "Zoom lento (Ken Burns)", "desc": "A câmera se aproxima devagar da foto.", "intensidade": "sutil", "batida": false},
+  {"id": "pan", "cat": "camera", "nome": "Passeio lateral", "desc": "A câmera desliza de um lado para o outro, como num drone.", "intensidade": "sutil", "batida": false},
+  {"id": "respiro", "cat": "camera", "nome": "Zoom para trás", "desc": "Começa perto e vai abrindo, revelando a cena inteira.", "intensidade": "médio", "batida": false},
+  {"id": "mascara", "cat": "texto", "nome": "Revelação por máscara", "desc": "O texto do cartão sobe de dentro de uma faixa invisível.", "intensidade": "médio", "batida": true},
+  {"id": "digitar", "cat": "texto", "nome": "Máquina de escrever", "desc": "O texto aparece letra por letra, com cursor piscando.", "intensidade": "sutil", "batida": false},
+  {"id": "flip3d", "cat": "texto", "nome": "Cartão que vira em 3D", "desc": "O cartão gira no ar e para de frente.", "intensidade": "forte", "batida": true},
+  {"id": "risco", "cat": "destaque", "nome": "Marca-texto que risca", "desc": "Uma faixa amarela passa por baixo do texto do cartão.", "intensidade": "médio", "batida": false},
+  {"id": "cinema", "cat": "fundo", "nome": "Tarjas de cinema", "desc": "Faixas pretas em cima e embaixo, cara de filme.", "intensidade": "sutil", "batida": false},
+  {"id": "grao", "cat": "fundo", "nome": "Grão de filme", "desc": "Textura de película antiga, leve e viva.", "intensidade": "sutil", "batida": false},
+  {"id": "particulas", "cat": "fundo", "nome": "Luzinhas flutuando", "desc": "Pontos de luz sobem devagar pela tela.", "intensidade": "sutil", "batida": false}
+]

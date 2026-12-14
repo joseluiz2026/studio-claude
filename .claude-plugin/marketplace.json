@@ -1,0 +1,7 @@
+{
+  "name": "studio-claude",
+  "owner": { "name": "José Luiz Cruz" },
+  "plugins": [
+    { "name": "studio-claude", "source": "./", "description": "Estúdio de vídeos verticais operado pelo Claude." }
+  ]
+}

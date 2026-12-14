@@ -1,0 +1,7 @@
+{
+  "name": "studio-claude",
+  "version": "1.0.0",
+  "description": "Estúdio de vídeos verticais (Reels, TikTok, Shorts) que o Claude instala e opera: você grava a voz, ele dirige as cenas, busca fotos grátis, põe legenda, música e efeitos.",
+  "author": { "name": "José Luiz Cruz" },
+  "keywords": ["video", "reels", "tiktok", "shorts", "remotion", "portugues"]
+}
