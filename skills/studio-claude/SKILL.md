@@ -104,7 +104,7 @@ Termine com **2. Abrir o painel** (pode usar o próprio atalho) e um resumo curt
 
 ## 2. Abrir o painel
 No Windows, rode `powershell -NoProfile -ExecutionPolicy Bypass -File "ESTÚDIO\app\abrir-studio.ps1"` (liga o painel e abre a janela). Se os atalhos não existirem, rode também o `criar-atalhos.ps1` (1.6). No Mac, na pasta `ESTÚDIO/app`, rode `node server.js` **em segundo plano** e abra `http://localhost:4787` no navegador. Se a porta estiver ocupada, o painel provavelmente já está aberto: só abra o endereço.
-Diga à pessoa: o painel tem abas (Projeto, Campanha, Roteiro, Gravar, Fotos, Produzir). Pelo painel ela escreve ou pede o roteiro, **grava a voz no próprio navegador**, põe fotos (opcional) e clica em Produzir. Se ela já gravou um vídeo falando para a câmera, envia na caixa **📹** da 1ª aba (Projeto): o vídeo entra com o nome do arquivo e o painel mostra só o Estilo (cenas, transições, música, cores), depois Fotos e vídeos (opcional) e Produzir, sem roteiro nem gravação. Na aba Fotos e vídeos dá para mandar fotos E vídeos curtos juntos: no modo Criativo o diretor mistura tudo com a fala e os efeitos animados. Cada vídeo pronto tem: ▶ assistir, ✏️ Pedir mudança, 📋 Descrição (texto da postagem com hashtags) e 📂 Abrir pasta.
+Diga à pessoa: o painel tem abas (Projeto, Campanha, Roteiro, Gravar, Fotos, Produzir). Pelo painel ela escreve ou pede o roteiro, **grava a voz no próprio navegador**, põe fotos (opcional) e clica em Produzir. Se ela já gravou um **vídeo narração** (ela falando para a câmera; substitui roteiro e gravação), envia na caixa **📹 Vídeo narração** da 1ª aba (Projeto): o vídeo entra com o nome do arquivo e o painel mostra só o Estilo (cenas, transições, música, cores), depois Fotos e vídeos (opcional) e Produzir, sem roteiro nem gravação. Na aba Fotos e vídeos dá para mandar fotos E vídeos curtos juntos: no modo Criativo o diretor mistura tudo com a fala e os efeitos animados. Cada vídeo pronto tem: ▶ assistir, ✏️ Pedir mudança, 📋 Descrição (texto da postagem com hashtags) e 📂 Abrir pasta.
 Ao fechar a conversa, o painel continua aberto enquanto o processo do servidor estiver rodando.
 
 ## 3. Fazer um vídeo
@@ -116,7 +116,7 @@ O caminho mais fácil para a pessoa é o painel (**2**). Se ela preferir fazer p
    - `CORES: verde-mata` (dourado, terracota, verde-mata, azul-ceu, por-do-sol, lavanda, turquesa, coral, limao, branco)
    - `MÚSICA NA VOZ: sim` se a gravação dela já tem música por baixo.
    Sem essas linhas, o estúdio sorteia, sem repetir os últimos vídeos.
-3. Peça para ela gravar o texto (celular serve; ou a aba Gravar do painel) e salvar como `PROJETO/<CAMPANHA>/VOZES/<Nome>.mp3` (ou .m4a, .wav, .webm). Mesmo nome em tudo. Se ela gravou vídeo falando para a câmera, vai em `VIDEOS/<Nome>.mp4`.
+3. Peça para ela gravar o texto (celular serve; ou a aba Gravar do painel) e salvar como `PROJETO/<CAMPANHA>/VOZES/<Nome>.mp3` (ou .m4a, .wav, .webm). Mesmo nome em tudo. Se ela gravou um **vídeo narração** (falando para a câmera; substitui roteiro e gravação), vai em `VIDEOS/<Nome>.mp4` (ou pela caixa 📹 Vídeo narração do painel).
 4. Fotos dela (opcional): `PROJETO/<CAMPANHA>/FOTOS/<Nome>/`. Sem fotos, o estúdio busca sozinho.
 5. Rode `<python> ESTÚDIO/app/estudio.py "<PROJETO>" "<Nome>" --campanha=<CAMPANHA>` em segundo plano. Quando terminar, confira o vídeo (quadros com ffmpeg) antes de dizer que ficou pronto, e mostre o caminho de `PRONTOS/<Nome>.mp4` e da descrição `PRONTOS/<Nome> - descrição.txt`.
 

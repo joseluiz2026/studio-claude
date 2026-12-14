@@ -171,8 +171,8 @@
     <div><label>Projeto ou canal (escolha na lista ou digite um nome novo)</label><input type="text" id="projeto" list="listaProj" autocomplete="off" placeholder="Ex.: CORRETOR"><datalist id="listaProj"></datalist></div>
   </div>
   <div class="caixaVideo" style="border:2px dashed #8ab;border-radius:12px;padding:12px 14px;margin:14px 0">
-    <b>📹 Já gravou um vídeo falando para a câmera?</b>
-    <div class="dica" style="margin:4px 0 8px">Envie aqui. Não precisa de roteiro nem de gravar áudio: o estúdio usa a sua fala e a sua imagem, põe legenda e mistura com efeitos animados. O nome do vídeo vem do nome do arquivo.</div>
+    <b>📹 Vídeo narração</b> — já gravou você falando para a câmera?
+    <div class="dica" style="margin:4px 0 8px">Envie aqui. O vídeo narração <b>substitui o roteiro e a gravação</b>: o estúdio usa a sua fala e a sua imagem, põe legenda e mistura com efeitos animados (e com suas fotos e vídeos, se quiser). O nome vem do nome do arquivo.</div>
     <input type="file" id="arqVideo" accept="video/*,.mp4,.mov,.webm" onchange="enviarVideo()">
     <div id="okVideo" class="dica"></div>
   </div>
@@ -236,7 +236,7 @@
 <section>
   <h2><span class="n">3</span> Roteiro</h2>
   <div id="barraVideo" class="esc" style="border:2px solid #5BBF35;border-radius:12px;padding:12px 14px;margin-bottom:14px">
-    <b>📹 Vídeo <span id="bvNome"></span>: escolha o estilo</b>
+    <b>📹 Vídeo narração <span id="bvNome"></span>: escolha o estilo</b>
     <div class="dica" style="margin:4px 0 10px">Escolha abaixo as cenas, transições, música, sons e cores, ou deixe tudo no automático (🎲) que o estúdio escolhe. Quer misturar <b>suas fotos e vídeos</b> com a sua fala? Clique em <b>Adicionar fotos e vídeos</b>. Se não, vá direto para Produzir.</div>
     <button class="sec" onclick="estiloPronto(4)">🖼️ Adicionar fotos e vídeos →</button>
     <button class="verde" onclick="estiloPronto(5)" style="margin-left:6px">🚀 Ir para Produzir →</button>
@@ -346,7 +346,7 @@
   <audio id="ouvir" controls class="esc" style="margin-top:10px;width:100%"></audio>
   <div class="linha" style="margin-top:10px">
     <div style="flex:0"><button id="btEnviarVoz" class="verde" onclick="enviarGravacao()" disabled>Usar esta gravação</button></div>
-    <div><label style="margin:0">…ou envie um áudio já gravado (celular — só o som; vídeo com a sua imagem vai no passo 1)</label><input type="file" id="arqVoz" accept="audio/*,video/*" onchange="enviarArquivoVoz()"></div>
+    <div><label style="margin:0">…ou envie um áudio já gravado (celular — só o som; para usar também a sua imagem, envie como Vídeo narração no passo 1)</label><input type="file" id="arqVoz" accept="audio/*,video/*" onchange="enviarArquivoVoz()"></div>
   </div>
   <label style="margin-top:12px">📝 Texto que você falou (cole aqui se o áudio veio pronto — com ou sem música de fundo)</label>
   <textarea id="textoFalado" rows="4" placeholder="Cole o texto exato da narração. A legenda sai com as palavras certas, mesmo com música alta por baixo. Se você usou o roteiro acima, não precisa."></textarea>
@@ -716,7 +716,7 @@ async function enviarVoz(blob, ext) {
 }
 const enviarGravacao = () => enviarVoz(blobVoz, 'webm');
 function enviarArquivoVoz() { const f = $('arqVoz').files[0]; if (f) enviarVoz(f, f.name.split('.').pop()); }
-// Modo vídeo: quem enviou um vídeo falando para a câmera vê no passo 3 só o estilo (o roteiro some) e segue para Produzir.
+// Modo vídeo narração: quem enviou um vídeo narração vê no passo 3 só o estilo (o roteiro some) e segue para Produzir.
 let emModoVideo = false;
 function modoVideo(on) {
   emModoVideo = !!on;
@@ -726,7 +726,7 @@ function modoVideo(on) {
   const b = $('aba2'); if (b) b.childNodes[1].textContent = emModoVideo ? '🎨 Estilo' : '✍️ Roteiro';
 }
 async function estiloPronto(aba) { $('modo').value = 'criativo'; mostrarModo(); await salvarRoteiro(); irAba(aba); }   // fotos e vídeos misturados só no Criativo
-// Vídeo falando para a câmera (caixa do passo 1): guarda o vídeo inteiro (imagem + som) em VIDEOS,
+// Vídeo narração = vídeo falando para a câmera (caixa do passo 1): guarda o vídeo inteiro (imagem + som) em VIDEOS,
 // com o nome do arquivo (sem sobrescrever outro vídeo), e leva direto para Produzir.
 async function enviarVideo() {
   const f = $('arqVideo').files[0]; if (!f) return;
@@ -736,13 +736,13 @@ async function enviarVideo() {
   const base = f.name.replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 55) || 'Meu vídeo';
   const usados = new Set((campAtual().videos || []).map(v => v.nome.toLowerCase()));
   let nome = base; for (let k = 2; usados.has(nome.toLowerCase()); k++) nome = `${base} ${k}`;
-  $('okVideo').textContent = `⏳ Enviando o vídeo (${Math.round(f.size / 1e6)} MB)… não feche a janela.`;
+  $('okVideo').textContent = `⏳ Enviando o vídeo narração (${Math.round(f.size / 1e6)} MB)… não feche a janela.`;
   try {
     await api(`/api/video?${qs(nome)}&ext=${ext}`, { method: 'POST', body: f });
     $('arqVideo').value = '';
-    $('okVideo').innerHTML = `✔ Vídeo <b>${escH(nome)}</b> salvo. Agora escolha o estilo (ou deixe no automático).`;
+    $('okVideo').innerHTML = `✔ Vídeo narração <b>${escH(nome)}</b> salvo. Agora escolha o estilo (ou deixe no automático).`;
     await carregar(true); limparVideo(); abrir(nome); modoVideo(true); irAba(2);
-    avisar('📹 Vídeo "' + nome + '" salvo. Agora o estilo.');
+    avisar('📹 Vídeo narração "' + nome + '" salvo. Agora o estilo.');
   } catch (e) { $('okVideo').textContent = '✖ Não consegui enviar: ' + e.message; }
 }
 // Fotos: o navegador converte qualquer formato que ele abre (JFIF, WEBP, AVIF, PNG, GIF…) para JPG e reduz o tamanho.
