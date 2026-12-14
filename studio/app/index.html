@@ -169,6 +169,12 @@
   <div class="linha">
     <div><label>Projeto ou canal (escolha na lista ou digite um nome novo)</label><input type="text" id="projeto" list="listaProj" autocomplete="off" placeholder="Ex.: CORRETOR"><datalist id="listaProj"></datalist></div>
   </div>
+  <div class="caixaVideo" style="border:2px dashed #8ab;border-radius:12px;padding:12px 14px;margin:14px 0">
+    <b>📹 Já gravou um vídeo falando para a câmera?</b>
+    <div class="dica" style="margin:4px 0 8px">Envie aqui. Não precisa de roteiro nem de gravar áudio: o estúdio usa a sua fala e a sua imagem, põe legenda e mistura com efeitos animados. O nome do vídeo vem do nome do arquivo.</div>
+    <input type="file" id="arqVideo" accept="video/*,.mp4,.mov,.webm" onchange="enviarVideo()">
+    <div id="okVideo" class="dica"></div>
+  </div>
   <div class="marca">
     <label style="margin-top:0">🏷️ Marca (aparece no fim de cada vídeo)</label>
     <div class="linha" style="align-items:flex-start">
@@ -332,7 +338,7 @@
   <audio id="ouvir" controls class="esc" style="margin-top:10px;width:100%"></audio>
   <div class="linha" style="margin-top:10px">
     <div style="flex:0"><button id="btEnviarVoz" class="verde" onclick="enviarGravacao()" disabled>Usar esta gravação</button></div>
-    <div><label style="margin:0">…ou envie um áudio já gravado (celular)</label><input type="file" id="arqVoz" accept="audio/*,video/*" onchange="enviarArquivoVoz()"></div>
+    <div><label style="margin:0">…ou envie um áudio já gravado (celular — só o som; vídeo com a sua imagem vai no passo 1)</label><input type="file" id="arqVoz" accept="audio/*,video/*" onchange="enviarArquivoVoz()"></div>
   </div>
   <label style="margin-top:12px">📝 Texto que você falou (cole aqui se o áudio veio pronto — com ou sem música de fundo)</label>
   <textarea id="textoFalado" rows="4" placeholder="Cole o texto exato da narração. A legenda sai com as palavras certas, mesmo com música alta por baixo. Se você usou o roteiro acima, não precisa."></textarea>
@@ -702,6 +708,25 @@ async function enviarVoz(blob, ext) {
 }
 const enviarGravacao = () => enviarVoz(blobVoz, 'webm');
 function enviarArquivoVoz() { const f = $('arqVoz').files[0]; if (f) enviarVoz(f, f.name.split('.').pop()); }
+// Vídeo falando para a câmera (caixa do passo 1): guarda o vídeo inteiro (imagem + som) em VIDEOS,
+// com o nome do arquivo (sem sobrescrever outro vídeo), e leva direto para Produzir.
+async function enviarVideo() {
+  const f = $('arqVideo').files[0]; if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (!['mp4', 'mov', 'webm', 'm4v'].includes(ext)) return alert('Envie um vídeo MP4, MOV ou WEBM.');
+  if (!(await garantirCampanha())) { $('arqVideo').value = ''; return; }
+  const base = f.name.replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 55) || 'Meu vídeo';
+  const usados = new Set((campAtual().videos || []).map(v => v.nome.toLowerCase()));
+  let nome = base; for (let k = 2; usados.has(nome.toLowerCase()); k++) nome = `${base} ${k}`;
+  $('okVideo').textContent = `⏳ Enviando o vídeo (${Math.round(f.size / 1e6)} MB)… não feche a janela.`;
+  try {
+    await api(`/api/video?${qs(nome)}&ext=${ext}`, { method: 'POST', body: f });
+    $('arqVideo').value = '';
+    $('okVideo').innerHTML = `✔ Vídeo <b>${escH(nome)}</b> salvo. Escolha o estilo (ou deixe no automático) e clique em Produzir.`;
+    await carregar(true); limparVideo(); abrir(nome); irAba(5);
+    avisar('📹 Vídeo "' + nome + '" pronto para produzir.');
+  } catch (e) { $('okVideo').textContent = '✖ Não consegui enviar: ' + e.message; }
+}
 // Fotos: o navegador converte qualquer formato que ele abre (JFIF, WEBP, AVIF, PNG, GIF…) para JPG e reduz o tamanho.
 // Se o vídeo ainda não tem nome, as fotos ficam guardadas e sobem quando ele ganhar nome (ao salvar o roteiro ou produzir).
 let fotosPend = [];

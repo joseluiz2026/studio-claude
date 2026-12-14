@@ -363,6 +363,27 @@ Responda em português do Brasil, SOMENTE JSON:
       fs.writeFileSync(path.join(d, nome + '.txt'), txt, 'utf8');
       return json(res, 200, { ok: true, nome });
     }
+    if (req.method === 'POST' && url.pathname === '/api/video') {   // vídeo falando para a câmera: grava direto no disco (pode ser grande)
+      const nome = nomeSeguro(q.nome);
+      if (!campOk(q.projeto, q.campanha) || !nome) return json(res, 400, { erro: 'falta projeto, campanha ou nome' });
+      const ext = ['.mp4', '.mov', '.webm', '.m4v'].includes('.' + (q.ext || '').toLowerCase()) ? '.' + q.ext.toLowerCase() : null;
+      if (!ext) return json(res, 400, { erro: 'o vídeo deve ser MP4, MOV ou WEBM' });
+      const W = pastaCamp(q.projeto, q.campanha), d = path.join(W, 'VIDEOS'); fs.mkdirSync(d, { recursive: true });
+      const tmp = path.join(d, nome + '.enviando'), limite = 3e9; let n = 0;
+      try {
+        await new Promise((ok, erro) => {
+          const out = fs.createWriteStream(tmp);
+          req.on('data', c => { n += c.length; if (n > limite) { req.destroy(); out.destroy(); erro(new Error('vídeo grande demais (máx. 3 GB)')); } });
+          req.on('error', erro); out.on('error', erro); out.on('finish', ok); req.pipe(out);
+        });
+      } catch (e) { try { fs.unlinkSync(tmp); } catch {} return json(res, 400, { erro: e.message }); }
+      const agora = Date.now();   // versões anteriores com o mesmo nome viram "(antigo …)", nada é apagado
+      ls(d).filter(f => semExt(f) === nome && f !== path.basename(tmp)).forEach(f => fs.renameSync(path.join(d, f), path.join(d, `${nome} (antigo ${agora})${path.extname(f)}`)));
+      const dv = path.join(W, 'VOZES');   // uma voz com o mesmo nome teria prioridade e a imagem do vídeo seria ignorada
+      ls(dv).filter(f => semExt(f) === nome).forEach(f => fs.renameSync(path.join(dv, f), path.join(dv, `${nome} (antigo ${agora})${path.extname(f)}`)));
+      fs.renameSync(tmp, path.join(d, nome + ext));
+      return json(res, 200, { ok: true, nome });
+    }
     if (req.method === 'POST' && (url.pathname === '/api/voz' || url.pathname === '/api/foto')) {
       const nome = nomeSeguro(q.nome);
       if (!campOk(q.projeto, q.campanha) || !nome) return json(res, 400, { erro: 'falta projeto, campanha ou nome' });

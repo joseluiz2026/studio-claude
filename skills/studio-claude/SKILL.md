@@ -104,7 +104,7 @@ Termine com **2. Abrir o painel** (pode usar o próprio atalho) e um resumo curt
 
 ## 2. Abrir o painel
 No Windows, rode `powershell -NoProfile -ExecutionPolicy Bypass -File "ESTÚDIO\app\abrir-studio.ps1"` (liga o painel e abre a janela). Se os atalhos não existirem, rode também o `criar-atalhos.ps1` (1.6). No Mac, na pasta `ESTÚDIO/app`, rode `node server.js` **em segundo plano** e abra `http://localhost:4787` no navegador. Se a porta estiver ocupada, o painel provavelmente já está aberto: só abra o endereço.
-Diga à pessoa: o painel tem abas (Projeto, Campanha, Roteiro, Gravar, Fotos, Produzir). Pelo painel ela escreve ou pede o roteiro, **grava a voz no próprio navegador**, põe fotos (opcional) e clica em Produzir. Cada vídeo pronto tem: ▶ assistir, ✏️ Pedir mudança, 📋 Descrição (texto da postagem com hashtags) e 📂 Abrir pasta.
+Diga à pessoa: o painel tem abas (Projeto, Campanha, Roteiro, Gravar, Fotos, Produzir). Pelo painel ela escreve ou pede o roteiro, **grava a voz no próprio navegador**, põe fotos (opcional) e clica em Produzir. Se ela já gravou um vídeo falando para a câmera, envia na caixa **📹** da 1ª aba (Projeto): o vídeo entra com o nome do arquivo e o painel vai direto para Produzir, sem roteiro nem gravação. Cada vídeo pronto tem: ▶ assistir, ✏️ Pedir mudança, 📋 Descrição (texto da postagem com hashtags) e 📂 Abrir pasta.
 Ao fechar a conversa, o painel continua aberto enquanto o processo do servidor estiver rodando.
 
 ## 3. Fazer um vídeo
