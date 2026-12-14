@@ -359,7 +359,7 @@ Responda em português do Brasil, SOMENTE JSON:
       const nome = nomeSeguro(b.nome);
       if (!campOk(b.projeto, b.campanha) || !nome) return json(res, 400, { erro: 'falta projeto, campanha ou nome' });
       const cart = (b.cartoes || []).filter(c => c && c.texto).map(c => `${(c.titulo || '').replace(/[|=]/g, ' ')}=${c.texto.replace(/[|=]/g, ' ')}`).join(' | ');
-      const txt = `TEMA: ${b.tema || ''}\nOBJETIVO: ${b.objetivo || ''}\n${b.duracao === 'auto' ? '' : 'DURAÇÃO: ' + durPrevista(b.duracao) + '\n'}${cart ? 'CARTÕES: ' + cart + '\n' : ''}${b.modo === 'rapido' ? 'MODO: rapido\n' : 'MODO: criativo\n'}${ESTILOS.includes(b.estilo) ? 'ESTILO: ' + b.estilo + '\n' : ''}${efeitosTxt(b.efeitos)}${escolha('MÚSICA', b.musica)}${escolha('SONS', b.sons)}${escolha('CORES', b.cores)}${b.extras || ''}\nTEXTO:\n${b.texto || ''}\n`;
+      const txt = `TEMA: ${b.tema || ''}\nOBJETIVO: ${b.objetivo || ''}\n${b.duracao === 'auto' ? '' : 'DURAÇÃO: ' + durPrevista(b.duracao) + '\n'}${cart ? 'CARTÕES: ' + cart + '\n' : ''}${b.modo === 'rapido' ? 'MODO: rapido\n' : 'MODO: criativo\n'}${ESTILOS.includes(b.estilo) ? 'ESTILO: ' + b.estilo + '\n' : ''}${efeitosTxt(b.efeitos)}${escolha('MÚSICA', b.musica)}${escolha('SONS', b.sons)}${escolha('CORES', b.cores)}${String(b.extras || '').split('\n').filter(l => l.trim()).map(l => l.replace(/[\r\n]+/g, ' ')).join('\n')}${b.extras ? '\n' : ''}\nTEXTO:\n${b.texto || ''}\n`;
       const d = path.join(pastaCamp(b.projeto, b.campanha), 'INSTRUÇÃO'); fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, nome + '.txt'), txt, 'utf8');
       return json(res, 200, { ok: true, nome });

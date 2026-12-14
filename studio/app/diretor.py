@@ -243,6 +243,7 @@ FALA GRAVADA (com o tempo de cada trecho, em segundos; a fala dura {dur_voz:.2f}
 
 TEMA/OBJETIVO: {campos.get('TEMA', '')} — {campos.get('OBJETIVO', '')}
 OBSERVAÇÕES DO AUTOR: {campos.get('OBS', '')}
+{('PEDIDO DO AUTOR (prioridade máxima: siga à risca o que ele pediu sobre cortes, transições, quando mostrar cada mídia ou a pessoa falando, clima e música; as regras abaixo valem só no que o pedido não disser): ' + campos['PEDIDO']) if campos.get('PEDIDO') else ''}
 
 BIBLIOTECA DE CENAS (use só estes tipos):
 {CATALOGO}
