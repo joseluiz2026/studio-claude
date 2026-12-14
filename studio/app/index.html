@@ -55,6 +55,7 @@
   video { width:220px; border-radius:10px; background:#000; }
   .lista { display:grid; gap:10px; }
   .esc { display:none; }
+  section.soEstilo > *:not(h2):not(.galeria):not(#barraVideo):not(.rodapeAba) { display:none !important; }
   .marca { margin:14px 0 4px; border:1px solid var(--borda); border-radius:12px; padding:12px 14px; background:#101f23; }
   #logoCartao { display:flex; align-items:center; justify-content:center; max-width:85%; max-height:80%; border-radius:12px; }
   #logoCartao.com { padding:10px 14px; box-shadow:0 6px 16px rgba(0,0,0,.3); }
@@ -234,6 +235,13 @@
 
 <section>
   <h2><span class="n">3</span> Roteiro</h2>
+  <div id="barraVideo" class="esc" style="border:2px solid #5BBF35;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+    <b>📹 Vídeo <span id="bvNome"></span>: escolha o estilo</b>
+    <div class="dica" style="margin:4px 0 10px">Escolha abaixo as cenas, transições, música, sons e cores, ou deixe tudo no automático (🎲) que o estúdio escolhe. Quer misturar <b>suas fotos e vídeos</b> com a sua fala? Clique em <b>Adicionar fotos e vídeos</b>. Se não, vá direto para Produzir.</div>
+    <button class="sec" onclick="estiloPronto(4)">🖼️ Adicionar fotos e vídeos →</button>
+    <button class="verde" onclick="estiloPronto(5)" style="margin-left:6px">🚀 Ir para Produzir →</button>
+    <button class="sec" onclick="modoVideo(false)" style="margin-left:6px">Mostrar o roteiro completo</button>
+  </div>
   <div class="refbox">
     <label style="margin-top:0">🎬 Vídeo de referência (opcional): cole o link de um vídeo do YouTube que você quer usar de inspiração</label>
     <div class="linha"><div><input type="text" id="refUrl" placeholder="https://www.youtube.com/shorts/..."></div>
@@ -346,9 +354,9 @@
 </section>
 
 <section>
-  <h2><span class="n">5</span> Fotos (opcional)</h2>
-  <input type="file" id="arqFotos" accept="image/*,.jfif" multiple onchange="enviarFotos()">
-  <div class="dica">Sem fotos? Tudo bem: no modo Criativo o estúdio busca sozinho fotos e vídeos profissionais grátis (Pexels) e escolhe os mais bonitos. Se mandar as suas (fotos do seu produto ou trabalho, por exemplo), coloque de 6 a 12; fotos em pé (vertical) ficam melhores.</div>
+  <h2><span class="n">5</span> Fotos e vídeos (opcional)</h2>
+  <input type="file" id="arqFotos" accept="image/*,.jfif,video/*,.mp4,.mov,.webm" multiple onchange="enviarFotos()">
+  <div class="dica">Sem fotos? Tudo bem: no modo Criativo o estúdio busca sozinho fotos e vídeos profissionais grátis (Pexels) e escolhe os mais bonitos. Se mandar as suas (fotos do seu produto ou trabalho, por exemplo), coloque de 6 a 12; fotos em pé (vertical) ficam melhores. Também pode mandar <b>vídeos curtos</b> (ex.: o imóvel, o produto, o trabalho sendo feito): entram como cenas, sem o som (só no modo Criativo).</div>
   <div id="okFotos" class="dica"></div>
 </section>
 
@@ -683,8 +691,8 @@ async function salvarRoteiro() {
   if (!$('nome').value.trim()) return alert('Dê um nome ao vídeo.');
   const cartoes = [0, 1, 2].map(i => ({ titulo: $('ct' + i).value, texto: $('cx' + i).value })).filter(c => c.texto);
   if (!(await garantirCampanha())) return;
-  const r = await post('/api/salvar', { projeto: proj(), campanha: camp(), nome: $('nome').value, tema: $('tema').value, objetivo: $('objetivo').value, duracao: dur(), texto: $('texto').value, cartoes, estilo: $('estilo').value, efeitos: escolhidos, modo: $('modo').value, musica: $('escMusica').value, sons: $('escSons').value, cores: $('escCores').value, extras: extrasVideo });
-  $('nome').value = r.nome; $('okRoteiro').textContent = '✔ Roteiro salvo. Agora grave a sua voz.'; await carregar(true); await subirFotos();
+  const r = await post('/api/salvar', { projeto: proj(), campanha: camp(), nome: $('nome').value, tema: $('tema').value, objetivo: $('objetivo').value, duracao: emModoVideo ? 'auto' : dur(), texto: $('texto').value, cartoes, estilo: $('estilo').value, efeitos: escolhidos, modo: $('modo').value, musica: $('escMusica').value, sons: $('escSons').value, cores: $('escCores').value, extras: extrasVideo });
+  $('nome').value = r.nome; $('okRoteiro').textContent = emModoVideo ? '✔ Estilo salvo.' : '✔ Roteiro salvo. Agora grave a sua voz.'; await carregar(true); await subirFotos();
 }
 
 async function gravar() {
@@ -708,6 +716,16 @@ async function enviarVoz(blob, ext) {
 }
 const enviarGravacao = () => enviarVoz(blobVoz, 'webm');
 function enviarArquivoVoz() { const f = $('arqVoz').files[0]; if (f) enviarVoz(f, f.name.split('.').pop()); }
+// Modo vídeo: quem enviou um vídeo falando para a câmera vê no passo 3 só o estilo (o roteiro some) e segue para Produzir.
+let emModoVideo = false;
+function modoVideo(on) {
+  emModoVideo = !!on;
+  const sec = $('barraVideo').closest('section');
+  sec.classList.toggle('soEstilo', emModoVideo); $('barraVideo').classList.toggle('esc', !emModoVideo);
+  $('bvNome').textContent = $('nome').value.trim();
+  const b = $('aba2'); if (b) b.childNodes[1].textContent = emModoVideo ? '🎨 Estilo' : '✍️ Roteiro';
+}
+async function estiloPronto(aba) { $('modo').value = 'criativo'; mostrarModo(); await salvarRoteiro(); irAba(aba); }   // fotos e vídeos misturados só no Criativo
 // Vídeo falando para a câmera (caixa do passo 1): guarda o vídeo inteiro (imagem + som) em VIDEOS,
 // com o nome do arquivo (sem sobrescrever outro vídeo), e leva direto para Produzir.
 async function enviarVideo() {
@@ -722,9 +740,9 @@ async function enviarVideo() {
   try {
     await api(`/api/video?${qs(nome)}&ext=${ext}`, { method: 'POST', body: f });
     $('arqVideo').value = '';
-    $('okVideo').innerHTML = `✔ Vídeo <b>${escH(nome)}</b> salvo. Escolha o estilo (ou deixe no automático) e clique em Produzir.`;
-    await carregar(true); limparVideo(); abrir(nome); irAba(5);
-    avisar('📹 Vídeo "' + nome + '" pronto para produzir.');
+    $('okVideo').innerHTML = `✔ Vídeo <b>${escH(nome)}</b> salvo. Agora escolha o estilo (ou deixe no automático).`;
+    await carregar(true); limparVideo(); abrir(nome); modoVideo(true); irAba(2);
+    avisar('📹 Vídeo "' + nome + '" salvo. Agora o estilo.');
   } catch (e) { $('okVideo').textContent = '✖ Não consegui enviar: ' + e.message; }
 }
 // Fotos: o navegador converte qualquer formato que ele abre (JFIF, WEBP, AVIF, PNG, GIF…) para JPG e reduz o tamanho.
@@ -746,7 +764,7 @@ function paraJpg(arquivo) {
 function enviarFotos() {
   fotosPend = [...$('arqFotos').files];
   if (!fotosPend.length) return;
-  if (!$('nome').value.trim()) { $('okFotos').innerHTML = `<span class="meio">📎 ${fotosPend.length} foto(s) separadas. Elas serão salvas assim que o vídeo tiver nome (ao salvar o roteiro ou ao produzir).</span>`; return; }
+  if (!$('nome').value.trim()) { $('okFotos').innerHTML = `<span class="meio">📎 ${fotosPend.length} arquivo(s) separados. Elas serão salvas assim que o vídeo tiver nome (ao salvar o roteiro ou ao produzir).</span>`; return; }
   subirFotos();
 }
 async function subirFotos() {
@@ -754,15 +772,17 @@ async function subirFotos() {
   if (!(await garantirCampanha())) return false;
   const fs = fotosPend; let ok = 0, erros = [];
   for (let i = 0; i < fs.length; i++) {
-    $('okFotos').textContent = `Enviando foto ${i + 1} de ${fs.length}…`;
+    $('okFotos').textContent = `Enviando ${i + 1} de ${fs.length}…`;
     try {
-      const jpg = await paraJpg(fs[i]);
-      const base = String(i + 1).padStart(2, '0') + '-' + fs[i].name.replace(/\.[^.]+$/, '') + '.jpg';
-      await api(`/api/foto?${qs(nome)}&arquivo=${encodeURIComponent(base)}`, { method: 'POST', body: jpg }); ok++;
+      const extV = (fs[i].name.split('.').pop() || '').toLowerCase();
+      const ehVideo = /^video\//.test(fs[i].type) || ['mp4', 'mov', 'webm', 'm4v'].includes(extV);
+      const corpoArq = ehVideo ? fs[i] : await paraJpg(fs[i]);   // vídeo vai como está; foto vira JPG
+      const base = String(i + 1).padStart(2, '0') + '-' + fs[i].name.replace(/\.[^.]+$/, '') + (ehVideo ? '.' + (extV || 'mp4') : '.jpg');
+      await api(`/api/foto?${qs(nome)}&arquivo=${encodeURIComponent(base)}`, { method: 'POST', body: corpoArq }); ok++;
     } catch (e) { erros.push(e.message); }
   }
   fotosPend = []; $('arqFotos').value = '';
-  $('okFotos').innerHTML = (ok ? `<span class="concluido">✔ ${ok} foto(s) salvas no vídeo "${nome}".</span>` : '') + (erros.length ? `<br><span class="ruim">✖ ${erros.length} não foram: ${erros.join('; ')}</span>` : '');
+  $('okFotos').innerHTML = (ok ? `<span class="concluido">✔ ${ok} arquivo(s) salvos no vídeo "${nome}".</span>` : '') + (erros.length ? `<br><span class="ruim">✖ ${erros.length} não foram: ${erros.join('; ')}</span>` : '');
   await carregar(true); return true;
 }
 async function estimativa() {
@@ -868,7 +888,7 @@ async function estiloPadrao() {
   opcoesEstilo($('estilo').value); $('dicaEstilo').textContent = '✔ Agora este é o estilo padrão do projeto.';
 }
 function abrir(nome) {
-  const v = (campAtual().videos || []).find(x => x.nome === nome); $('nome').value = nome; $('texto').value = (v.texto || '').trim();
+  const v = (campAtual().videos || []).find(x => x.nome === nome); modoVideo(!!(v && v.video && !v.voz)); $('nome').value = nome; $('texto').value = (v.texto || '').trim();
   extrasVideo = v.extras || ''; if (v.tema !== undefined) $('tema').value = v.tema; if (v.objetivo && [...$('objetivo').options].some(o => o.text === v.objetivo)) $('objetivo').value = v.objetivo; if (v.cartoes) cartoesUI(v.cartoes); opcoesEstilo(v.estilo); escolhidos = v.efeitos || {}; desenharGaleria(); $('modo').value = v.modo || 'criativo'; mostrarModo(); escolherOpcao('escMusica', v.escolhaMusica); escolherOpcao('escSons', v.escolhaSons); escolherOpcao('escCores', v.escolhaCores); amostraCor();
   const r = document.querySelector(`input[name=dur][value="${v.duracao}"]`); if (r) r.checked = true; medir(); $('texto').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -1070,6 +1090,7 @@ async function salvarTudo() {
 
 // ---- Novo: vídeo, campanha ou projeto
 function limparVideo() {
+  modoVideo(false);
   ['nome', 'texto', 'tema', 'obs', 'textoFalado'].forEach(id => $(id).value = '');
   cartoesUI([]); $('conferir').innerHTML = ''; $('okRoteiro').textContent = ''; $('tRoteiro').textContent = '';
   escolhidos = {}; desenharGaleria(); $('modo').value = 'criativo'; mostrarModo(); opcoesEstilo('');

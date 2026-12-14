@@ -13,6 +13,7 @@ const py = (args, opt) => spawn(PYTHON, [...(PYTHON === 'py' ? ['-3'] : []), ...
 const BASE = path.resolve(__dirname, '..');
 const AUDIO = ['.mp3', '.wav', '.m4a', '.ogg', '.opus', '.aac', '.webm', '.mp4', '.mov'];
 const FOTO = ['.jpg', '.jpeg', '.png', '.webp'];
+const VIDEO_CENA = ['.mp4', '.mov', '.webm', '.m4v'];   // vídeos curtos enviados como cenas (aba Fotos e vídeos)
 const MED = path.join(__dirname, 'medicoes.json');
 
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
@@ -358,7 +359,7 @@ Responda em português do Brasil, SOMENTE JSON:
       const nome = nomeSeguro(b.nome);
       if (!campOk(b.projeto, b.campanha) || !nome) return json(res, 400, { erro: 'falta projeto, campanha ou nome' });
       const cart = (b.cartoes || []).filter(c => c && c.texto).map(c => `${(c.titulo || '').replace(/[|=]/g, ' ')}=${c.texto.replace(/[|=]/g, ' ')}`).join(' | ');
-      const txt = `TEMA: ${b.tema || ''}\nOBJETIVO: ${b.objetivo || ''}\nDURAÇÃO: ${durPrevista(b.duracao)}\n${cart ? 'CARTÕES: ' + cart + '\n' : ''}${b.modo === 'rapido' ? 'MODO: rapido\n' : 'MODO: criativo\n'}${ESTILOS.includes(b.estilo) ? 'ESTILO: ' + b.estilo + '\n' : ''}${efeitosTxt(b.efeitos)}${escolha('MÚSICA', b.musica)}${escolha('SONS', b.sons)}${escolha('CORES', b.cores)}${b.extras || ''}\nTEXTO:\n${b.texto || ''}\n`;
+      const txt = `TEMA: ${b.tema || ''}\nOBJETIVO: ${b.objetivo || ''}\n${b.duracao === 'auto' ? '' : 'DURAÇÃO: ' + durPrevista(b.duracao) + '\n'}${cart ? 'CARTÕES: ' + cart + '\n' : ''}${b.modo === 'rapido' ? 'MODO: rapido\n' : 'MODO: criativo\n'}${ESTILOS.includes(b.estilo) ? 'ESTILO: ' + b.estilo + '\n' : ''}${efeitosTxt(b.efeitos)}${escolha('MÚSICA', b.musica)}${escolha('SONS', b.sons)}${escolha('CORES', b.cores)}${b.extras || ''}\nTEXTO:\n${b.texto || ''}\n`;
       const d = path.join(pastaCamp(b.projeto, b.campanha), 'INSTRUÇÃO'); fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, nome + '.txt'), txt, 'utf8');
       return json(res, 200, { ok: true, nome });
@@ -388,15 +389,16 @@ Responda em português do Brasil, SOMENTE JSON:
       const nome = nomeSeguro(q.nome);
       if (!campOk(q.projeto, q.campanha) || !nome) return json(res, 400, { erro: 'falta projeto, campanha ou nome' });
       const W = pastaCamp(q.projeto, q.campanha);
-      const dados = await corpo(req);
+      const extF = path.extname(q.arquivo || '').toLowerCase(), ehVideo = url.pathname === '/api/foto' && VIDEO_CENA.includes(extF);
+      const dados = await corpo(req, ehVideo ? 600e6 : 200e6);
       if (url.pathname === '/api/voz') {
         const d = path.join(W, 'VOZES'); fs.mkdirSync(d, { recursive: true });
         ls(d).filter(f => semExt(f) === nome).forEach(f => fs.unlinkSync(path.join(d, f)));
         const ext = AUDIO.includes('.' + (q.ext || '').toLowerCase()) ? '.' + q.ext.toLowerCase() : '.webm';
         fs.writeFileSync(path.join(d, nome + ext), dados);
       } else {
-        const ext = path.extname(q.arquivo || '').toLowerCase();
-        if (!FOTO.includes(ext)) return json(res, 400, { erro: 'foto deve ser JPG, PNG ou WEBP' });
+        const ext = extF;
+        if (!FOTO.includes(ext) && !ehVideo) return json(res, 400, { erro: 'envie foto (JPG, PNG, WEBP) ou vídeo (MP4, MOV, WEBM)' });
         const d = path.join(W, 'FOTOS', nome); fs.mkdirSync(d, { recursive: true });
         fs.writeFileSync(path.join(d, nomeSeguro(path.parse(q.arquivo).name) + ext), dados);
       }
